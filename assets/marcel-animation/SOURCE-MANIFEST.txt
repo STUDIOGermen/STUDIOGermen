@@ -1,0 +1,5 @@
+glasses-open.png <- C:\Users\Jean\OneDrive\TODO\Documentos\Escritorio\portfolio\gafa\Gafas_1_2025-Oct-28_06-26-05PM-000_CustomizedView9629600952.png
+glasses-half.png <- C:\Users\Jean\OneDrive\TODO\Documentos\Escritorio\portfolio\gafa\Gafas_1_2025-Oct-28_06-42-01PM-000_CustomizedView7306659225.png
+glasses-side.png <- C:\Users\Jean\OneDrive\TODO\Documentos\Escritorio\portfolio\gafa\Gafas_1_2025-Oct-28_06-43-24PM-000_CustomizedView26071013562.png
+glasses-case-combo.png <- C:\Users\Jean\OneDrive\TODO\Documentos\Escritorio\portfolio\gafa\efebdd97-c806-4a50-af0a-7e0b6de9aece.PNG
+case.png <- C:\Users\Jean\OneDrive\TODO\Documentos\Escritorio\portfolio\gafa\FUNDA_GAFAS_1_2025-Oct-28_07-38-33PM-000_CustomizedView16728124712.png

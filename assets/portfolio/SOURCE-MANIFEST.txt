@@ -1,0 +1,30 @@
+arc01-01 <- juguete/assets_task_01jth9v2y8ex9bqe5skbged2b3_1746485030_img_3.webp
+arc01-02 <- juguete/assets_task_01jthbcx0zfcfttaxexc41fycd_1746486665_img_1.webp
+arc01-03 <- juguete/assets_task_01jthd2vrpfc0sfqs7sbnzr74g_1746488428_img_1.webp
+arc01-04 <- juguete/assets_task_01k65d5shjfx3b6x14vjtnh6y6_1758970778_img_0.webp
+arc01-05 <- juguete/assets_task_01k68mzbe7febba8nf7w361tws_1759079654_img_0.webp
+arc01-06 <- juguete/assets_task_01k68qf9yafyasgbrf8xh1szak_1759082266_img_1.webp
+waterloo-01 <- waterloo/assets_task_01k68ydjd4ev38kbqf7k3pa8f0_1759089571_img_0.webp
+waterloo-02 <- waterloo/assets_task_01k68ymbqjf1eb12z02dhvjzf6_1759089776_img_0.webp
+waterloo-03 <- waterloo/assets_task_01k68ysr3sfke8gesk4smer401_1759089955_img_0.webp
+waterloo-04 <- waterloo/ESTANTERIA_DISEÑO_FINAL_cambio_1_opcion_1_2025-Jul-10_01-35-33PM-000_CustomizedView8988869504.png
+waterloo-05 <- waterloo/ESTANTERIA_DISEÑO_FINAL_cambio_1_opcion_1_2025-Jul-10_01-35-50PM-000_CustomizedView1120411303.png
+waterloo-06 <- waterloo/ESTANTERIA_DISEÑO_FINAL_cambio_1_opcion_1_2025-Jul-10_01-38-36PM-000_CustomizedView6266385034.png
+marcel-01 <- gafa/33cf840d-a702-4610-85bf-ff36bedab5e3.PNG
+marcel-02 <- gafa/7853f60b-a564-40aa-aba1-740df88d4562.PNG
+marcel-03 <- gafa/efebdd97-c806-4a50-af0a-7e0b6de9aece.PNG
+marcel-04 <- gafa/Gafas_1_2025-Oct-28_06-21-47PM-000_CustomizedView19951343838.png
+marcel-05 <- gafa/Gafas_1_2025-Oct-28_06-38-32PM-000_CustomizedView20109066563.png
+marcel-06 <- gafa/Gafas_1_2025-Oct-28_06-43-24PM-000_CustomizedView26071013562.png
+lux-stelar-01 <- lamp/20250605_1154_Lámpara en el Jardín_remix_01jwzr3v9aehq9bpqcx3xfpyp3.png
+lux-stelar-02 <- lamp/assets_task_01jvs26dq7f2k8prb7p5fr9wgv_1747819205_img_2.webp
+lux-stelar-03 <- lamp/assets_task_01jvs715awekwah7j1fqcn7wyp_1747824259_img_0.webp
+lux-stelar-04 <- lamp/e6042076-7a71-4a2f-a91a-b45ae9984e4e.PNG
+lux-stelar-05 <- lamp/Lampara_estrelllas_9_v1_2025-May-29_03-47-11AM-000_CustomizedView18316600084 - copia.png
+lux-stelar-06 <- lamp/Lamparas_Familia_2025-May-29_03-22-03AM-000_CustomizedView39080427633 - copia.png
+daysea-01 <- barco/1o1.png
+daysea-02 <- barco/20250422_1110_Barco en el Mar_remix_01jsec21f8eb58axbjtw76km8q.png
+daysea-03 <- barco/ChatGPT Image 22 abr 2025, 10_12_55.png
+daysea-04 <- barco/Daysea (1).jpg
+daysea-05 <- barco/WhatsApp Image 2025-04-23 at 05.57.44.jpeg
+daysea-06 <- barco/WhatsApp Image 2025-04-23 at 07.34.29 (1).jpeg

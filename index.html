@@ -1,0 +1,1819 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GERMEN, estudio de diseño y objetos experimentales.">
+  <meta name="theme-color" content="#000000">
+  <title>GERMEN</title>
+  <style>
+    :root {
+      --black: #000;
+      --white: #f5f5f3;
+      --gray: #777;
+      --logo-green: #28e229;
+      --pad: clamp(18px, 3vw, 48px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--white);
+      background: var(--black);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    body.home-open { overflow: hidden; }
+    body.product-open { background: #f3f3f0; }
+    a, button {
+      color: inherit;
+      font: inherit;
+      transition: color .16s ease, opacity .16s ease;
+    }
+    a { text-decoration: none; }
+    button { padding: 0; border: 0; background: none; cursor: pointer; }
+    a:active,
+    button:active,
+    a.is-clicked,
+    button.is-clicked,
+    a.is-current,
+    button.is-current {
+      color: var(--logo-green) !important;
+      opacity: 1 !important;
+    }
+    a.is-clicked,
+    button.is-clicked {
+      text-shadow: 0 0 8px rgba(40,226,41,.58);
+      transition-duration: .04s;
+    }
+    img { display: block; width: 100%; }
+    :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+    ::selection { color: #000; background: #fff; }
+
+    /* Intro con logo */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #000;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    .intro.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro__logo {
+      width: min(430px, 70vw);
+      filter: drop-shadow(0 0 18px rgba(0, 255, 20, .22));
+      animation: logo-burla 2.9s cubic-bezier(.55, 0, .35, 1) both;
+      will-change: transform, opacity;
+    }
+    .intro__skip {
+      position: absolute;
+      right: 20px;
+      bottom: 17px;
+      color: rgba(255,255,255,.45);
+      font-size: 8px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    @keyframes logo-burla {
+      0% { opacity: 0; transform: translateY(50vh) rotate(-14deg) scale(.35); }
+      8% { opacity: 1; transform: translateY(-7%) rotate(7deg) scale(1.08); }
+      17% { transform: translateY(0) rotate(0) scale(1); }
+      27% { transform: translateX(-11%) rotate(-8deg); }
+      37% { transform: translateX(11%) rotate(8deg); }
+      47% { transform: translateX(-7%) rotate(-6deg); }
+      57% { transform: translateX(7%) rotate(5deg); }
+      66% { transform: translateX(0) rotate(0); }
+      75% { transform: translateY(7%) scale(1.12, .82) rotate(-2deg); }
+      83% { transform: translateY(-13%) scale(.9, 1.13) rotate(5deg); }
+      90% { transform: translateY(0) scale(1) rotate(0); }
+      100% { opacity: .9; transform: translate(95vw, -75vh) rotate(38deg) scale(.4); }
+    }
+
+    .view { display: none; }
+    .view.is-active { display: block; }
+
+    /* Inicio */
+    .home {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      min-height: 520px;
+      overflow: hidden;
+      background: #000;
+      isolation: isolate;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .preview {
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      display: block;
+      opacity: 0;
+      background: #000;
+      transition: opacity .5s ease;
+    }
+    .preview.is-visible { opacity: 1; }
+    .preview__panel {
+      position: absolute;
+      inset: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .preview__panel:first-child { border-right: 0; }
+    .preview__panel:last-child { display: none; }
+    .preview__panel img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(.3) contrast(1.08) brightness(.74);
+      transform: scale(1.015);
+      transition: transform 5s ease;
+    }
+    .preview.is-visible .preview__panel img { transform: scale(1); }
+    .preview::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.08);
+      pointer-events: none;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+    .orbit::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      aspect-ratio: 1;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 50%;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+    }
+    .orbit-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(18px, 1.28vw, 25px);
+      aspect-ratio: .64;
+      overflow: hidden;
+      background: #111;
+      transform: translate(-50%, -50%) translate(var(--x), var(--y));
+      opacity: .94;
+      transition: opacity .2s ease, outline-color .2s ease;
+      will-change: transform;
+    }
+    .orbit.is-entering .orbit-item {
+      animation: orbit-explosion 1.45s cubic-bezier(.16, .82, .2, 1) both;
+      animation-delay: var(--item-delay);
+    }
+    .orbit.is-entering::before { animation: orbit-shockwave .88s cubic-bezier(.1,.7,.2,1) both; }
+    @keyframes orbit-shockwave {
+      0% {
+        opacity: 1;
+        background: #fff;
+        box-shadow: 0 0 18px 8px #fff, 0 0 55px 24px rgba(20,255,45,.85);
+        transform: translate(-50%, -50%) scale(.08);
+      }
+      32% {
+        opacity: .9;
+        background: transparent;
+        box-shadow: 0 0 28px 5px rgba(255,255,255,.75), 0 0 80px 18px rgba(20,255,45,.25);
+      }
+      100% {
+        opacity: 0;
+        background: transparent;
+        box-shadow: 0 0 0 0 transparent;
+        transform: translate(-50%, -50%) scale(19);
+      }
+    }
+    @keyframes orbit-explosion {
+      0% {
+        opacity: 0;
+        filter: blur(3px) brightness(4) contrast(1.4);
+        transform: translate(-50%, -50%) translate(0, 0) rotate(0) scale(.05);
+      }
+      8% {
+        opacity: 1;
+        filter: blur(0) brightness(2.8) contrast(1.25);
+        transform: translate(-50%, -50%) translate(var(--ignition-x), var(--ignition-y)) rotate(var(--spin-half)) scale(1.8);
+      }
+      38% {
+        opacity: 1;
+        filter: blur(0) brightness(1.35) contrast(1.15);
+        transform: translate(-50%, -50%) translate(var(--blast-x), var(--blast-y)) rotate(var(--spin)) scale(1.42);
+      }
+      62% {
+        filter: blur(0) brightness(1) contrast(1.05);
+        transform: translate(-50%, -50%) translate(var(--recoil-x), var(--recoil-y)) rotate(var(--recoil-rotate)) scale(.72);
+      }
+      78% {
+        transform: translate(-50%, -50%) translate(var(--soft-x), var(--soft-y)) rotate(var(--soft-rotate)) scale(1.13);
+      }
+      100% {
+        opacity: .94;
+        filter: blur(0);
+        transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(0) scale(1);
+      }
+    }
+    .orbit.is-entering + .center-nav { animation: nav-aftershock 1.35s cubic-bezier(.18,.8,.2,1) both; }
+    @keyframes nav-aftershock {
+      0%, 48% { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
+      66% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+      82% { transform: translate(-50%, -50%) scale(.96); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .orbit-item:nth-child(3n) { width: clamp(17px, 1.15vw, 23px); }
+    .orbit-item:nth-child(5n) { width: clamp(20px, 1.4vw, 27px); }
+    .orbit-item img {
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(.28) contrast(1.12);
+    }
+    .orbit-item:hover,
+    .orbit-item.is-selected {
+      z-index: 3;
+      opacity: 1;
+      outline: 1px solid rgba(255,255,255,.9);
+      outline-offset: 2px;
+    }
+    .orbit-item:hover img,
+    .orbit-item.is-selected img { filter: grayscale(0) contrast(1.05); }
+    .orbit-item.is-empty {
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(255,255,255,.28);
+      cursor: pointer;
+      opacity: .46;
+    }
+    .orbit-item.is-empty::after {
+      content: "";
+      position: absolute;
+      inset: 45% 18%;
+      border-top: 1px solid rgba(255,255,255,.34);
+    }
+    .orbit-item.is-empty:hover,
+    .orbit-item.is-empty.is-selected {
+      border-color: var(--acid);
+      box-shadow: 0 0 14px rgba(38,255,38,.26);
+      outline: 1px solid rgba(38,255,38,.68);
+      opacity: .9;
+    }
+    .orbit.is-entering .orbit-item.is-empty {
+      animation: none;
+    }
+
+    .center-nav {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      width: max-content;
+      max-width: 72vw;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: clamp(12px, .86vw, 16px);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0,0,0,.55);
+    }
+    .center-nav a,
+    .center-nav button { line-height: 1.1; }
+    .center-nav a:hover,
+    .center-nav button:hover { opacity: .62; }
+    .project-name {
+      display: none;
+      max-width: 32vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-name.is-visible { display: inline; }
+    .project-name.is-future {
+      color: var(--acid);
+      text-transform: uppercase;
+      letter-spacing: -.02em;
+    }
+
+    .brand-menu { position: relative; }
+    .brand-related {
+      position: absolute;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      color: #696969;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .18s ease, visibility .18s ease;
+    }
+    .brand-related--top { bottom: calc(100% + 15px); }
+    .brand-related--bottom { top: calc(100% + 15px); }
+    .brand-menu:hover .brand-related,
+    .brand-menu:focus-within .brand-related { opacity: 1; visibility: visible; }
+
+    .home-note {
+      position: absolute;
+      right: 18px;
+      bottom: 15px;
+      z-index: 4;
+      color: rgba(255,255,255,.42);
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    /* Studio */
+    .studio {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      min-height: 610px;
+      overflow: hidden;
+      color: #111;
+      background: #f4f3ef;
+      user-select: none;
+    }
+    .studio-stage {
+      position: absolute;
+      inset: 5vh 0 20vh;
+      display: grid;
+      place-items: center;
+    }
+    .studio-carousel {
+      position: relative;
+      width: min(92vw, 1320px);
+      height: min(54vw, 570px);
+      min-height: 390px;
+    }
+    .studio-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(88px, 10.5vw, 156px);
+      aspect-ratio: .78;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 16px 38px rgba(0,0,0,.13);
+      transform: translate(-50%, -50%) translate(var(--studio-x), var(--studio-y)) rotate(var(--studio-rotate));
+      transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, filter .3s ease;
+      will-change: transform;
+    }
+    .studio-card img { height: 100%; object-fit: cover; }
+    .studio-card:hover,
+    .studio-card:focus-visible {
+      z-index: 50 !important;
+      box-shadow: 0 28px 60px rgba(0,0,0,.24);
+      transform: translate(-50%, -50%) translate(var(--studio-x), calc(var(--studio-y) - 22px)) rotate(0) scale(1.08);
+    }
+    .studio-carousel.is-entering .studio-card {
+      animation: studio-fan 1.15s cubic-bezier(.16,.8,.2,1) both;
+      animation-delay: var(--studio-delay);
+    }
+    @keyframes studio-fan {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translate(-50%, -50%) translate(0, 110px) rotate(0) scale(.18);
+      }
+      55% { opacity: 1; filter: blur(0); }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate(-50%, -50%) translate(var(--studio-x), var(--studio-y)) rotate(var(--studio-rotate));
+      }
+    }
+    .studio-nav {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(74px, 11vh, 120px);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: max-content;
+      max-width: 94vw;
+      transform: translateX(-50%);
+      font-size: clamp(9px, .7vw, 12px);
+      letter-spacing: -.025em;
+      white-space: nowrap;
+    }
+    .studio-nav a:hover { opacity: .48; }
+    .studio-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+    }
+    .studio-brand img {
+      width: 29px;
+      height: 21px;
+      object-fit: contain;
+    }
+    .studio-caption {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(43px, 6.5vh, 70px);
+      z-index: 70;
+      min-height: 14px;
+      transform: translateX(-50%);
+      color: #777;
+      font-size: 8px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .studio-index {
+      position: absolute;
+      left: var(--pad);
+      bottom: 22px;
+      color: #777;
+      font-size: 8px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .mobile-studio-link { display: none; }
+
+    /* Archivo */
+    .page {
+      min-height: 100vh;
+      padding: 22px var(--pad) 70px;
+      color: #111;
+      background: #f2f2ef;
+    }
+    .page-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 13px;
+      padding: 18px 0 45px;
+      background: linear-gradient(#f2f2ef 72%, rgba(242,242,239,0));
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+    .page-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .page-brand img {
+      width: 34px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .page-nav a:hover { opacity: .5; }
+    .page-intro {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 25px;
+      padding: 50px 0 80px;
+      border-bottom: 1px solid #aaa;
+    }
+    .label {
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .page-intro h1 {
+      max-width: 18ch;
+      margin: 0;
+      font-size: clamp(28px, 4vw, 60px);
+      font-weight: 400;
+      line-height: .98;
+      letter-spacing: -.05em;
+    }
+    .page-intro p {
+      align-self: end;
+      max-width: 32ch;
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 65px 16px;
+      padding: 70px 0 100px;
+      perspective: 1300px;
+    }
+    .card {
+      scroll-margin-top: 70px;
+      opacity: 0;
+      transform: translateY(42px) rotate(-1.4deg) scale(.94);
+    }
+    #vista-archivo.is-active .card {
+      animation: archive-card-in .9s cubic-bezier(.16,.84,.2,1) both;
+      animation-delay: var(--card-delay);
+    }
+    @keyframes archive-card-in {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(54px) rotate(var(--card-entry-rotate)) scale(.9);
+      }
+      64% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(-8px) rotate(var(--card-recoil-rotate)) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) rotate(0) scale(1);
+      }
+    }
+    .card__link {
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --lift: 0px;
+      position: relative;
+      display: block;
+      transform: translateY(var(--lift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+      transform-style: preserve-3d;
+      transition: transform .32s cubic-bezier(.2,.8,.2,1);
+      will-change: transform;
+    }
+    .card__link::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      z-index: -1;
+      border: 1px solid rgba(40,226,41,0);
+      transform: translateZ(-24px);
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .card:hover .card__link::after,
+    .card:focus-within .card__link::after {
+      border-color: rgba(40,226,41,.48);
+      box-shadow: 0 22px 55px rgba(0,0,0,.16);
+    }
+    .card__image {
+      position: relative;
+      aspect-ratio: .7;
+      overflow: visible;
+      background: #111;
+      transform-style: preserve-3d;
+      transition: transform .85s cubic-bezier(.18,.82,.18,1);
+      will-change: transform;
+    }
+    .card:hover .card__image,
+    .card:focus-within .card__image {
+      transform: rotateY(180deg) scale(1.015);
+    }
+    .card__face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+    .card__front { background: #ddd; }
+    .card__front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 28%), rgba(255,255,255,.36), transparent 30%),
+        linear-gradient(135deg, rgba(40,226,41,.16), transparent 42%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity .22s ease;
+      pointer-events: none;
+    }
+    .card:hover .card__front::after,
+    .card:focus-within .card__front::after { opacity: .8; }
+    .card__front img {
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(.12);
+      animation: archive-image-drift 6s ease-in-out infinite alternate;
+      animation-delay: var(--card-delay);
+      transition: filter .24s ease, transform .55s ease;
+    }
+    .card:nth-child(even) .card__front img { animation-direction: alternate-reverse; }
+    @keyframes archive-image-drift {
+      from { transform: scale(1.02) translate3d(-1.5%, -1%, 0) rotate(-.6deg); }
+      to { transform: scale(1.12) translate3d(1.8%, 1.2%, 0) rotate(.9deg); }
+    }
+    .card:hover .card__front img,
+    .card:focus-within .card__front img {
+      filter: grayscale(0) contrast(1.12) saturate(1.04);
+      transform: scale(1.16) rotate(-2deg);
+    }
+    .card__back {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: clamp(12px, 1.5vw, 20px);
+      color: #f4f4ef;
+      background:
+        linear-gradient(160deg, rgba(40,226,41,.2), transparent 35%),
+        radial-gradient(circle at 88% 8%, rgba(40,226,41,.42), transparent 21%),
+        #090909;
+      transform: rotateY(180deg);
+    }
+    .card__eyebrow {
+      color: var(--logo-green);
+      font-size: 8px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .card__back strong {
+      max-width: 9ch;
+      font-size: clamp(21px, 2.5vw, 38px);
+      font-weight: 700;
+      line-height: .86;
+      letter-spacing: -.085em;
+      text-transform: uppercase;
+    }
+    .card__back p {
+      display: -webkit-box;
+      margin: 0;
+      overflow: hidden;
+      color: rgba(244,244,239,.78);
+      font-size: 9px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 7;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .card__cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid rgba(244,244,239,.24);
+      padding-top: 8px;
+      color: var(--logo-green);
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+    .card__number { display: block; margin: 10px 0 4px; font-size: 8px; }
+    .card h2 { margin: 0; font-size: 10px; font-weight: 400; text-transform: uppercase; }
+    .card > .card__link > p { margin: 3px 0 0; color: #70706b; font-size: 7px; letter-spacing: .04em; text-transform: uppercase; }
+
+    /* Ficha de producto */
+    .product-page { position: relative; width: 100%; min-height: 100vh; padding: 0; background: #f3f3f0; }
+    .product-nav {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      z-index: 80;
+      width: max-content;
+      padding: 20px 0;
+      background: none;
+      transform: translateX(-50%);
+    }
+    .product-float-menu {
+      position: fixed;
+      top: clamp(12px, 1.55vw, 24px);
+      right: clamp(12px, 1.8vw, 30px);
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      color: #111;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -.035em;
+    }
+    .product-float-logo {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 38px;
+      border: 1px solid rgba(0,0,0,.08);
+      background: rgba(244,244,240,.72);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 9px 26px rgba(0,0,0,.08);
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .product-float-logo img {
+      width: 36px;
+      height: 25px;
+      object-fit: contain;
+    }
+    .product-float-menu:hover .product-float-logo,
+    .product-float-menu:focus-within .product-float-logo {
+      border-color: rgba(40,226,41,.72);
+      background: rgba(244,244,240,.94);
+      transform: translateY(-1px);
+    }
+    .product-float-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(260px, calc(100vw - 24px));
+      padding: 9px;
+      border: 1px solid rgba(0,0,0,.12);
+      background: rgba(244,244,240,.95);
+      box-shadow: 0 18px 45px rgba(0,0,0,.16);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .product-float-menu:hover .product-float-panel,
+    .product-float-menu:focus-within .product-float-panel {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .product-float-panel::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      width: 72px;
+      height: 10px;
+    }
+    .product-menu-group {
+      display: block;
+      border-top: 1px solid rgba(0,0,0,.12);
+    }
+    .product-menu-group:first-child { border-top: 0; }
+    .product-menu-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 9px 6px;
+      text-transform: uppercase;
+    }
+    .product-menu-main::after {
+      content: "+";
+      color: rgba(0,0,0,.42);
+      font-size: 10px;
+    }
+    .product-menu-group:hover .product-menu-main,
+    .product-menu-group:focus-within .product-menu-main {
+      color: var(--logo-green);
+      opacity: 1;
+    }
+    .product-menu-group:hover .product-menu-main::after,
+    .product-menu-group:focus-within .product-menu-main::after {
+      color: var(--logo-green);
+      content: "–";
+    }
+    .product-submenu {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: max-height .22s ease, opacity .16s ease, transform .16s ease;
+    }
+    .product-menu-group:hover .product-submenu,
+    .product-menu-group:focus-within .product-submenu {
+      max-height: 260px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .product-submenu a {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 5px 6px 7px 16px;
+      color: rgba(0,0,0,.58);
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+    .product-submenu a:hover { color: #111; opacity: 1; }
+    .product-scroll { position: relative; height: 700vh; }
+    .product-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      overflow: hidden;
+      background: #f3f3f0;
+    }
+    .product-stage::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(48vw, 690px);
+      height: min(66vh, 650px);
+      border: 1px solid rgba(20,20,20,.16);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .product-motion {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      perspective: 1150px;
+      perspective-origin: 50% 50%;
+      pointer-events: none;
+    }
+    .product-motion img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(36vw, 520px);
+      height: min(65vh, 650px);
+      object-fit: contain;
+      filter: saturate(.92) contrast(1.02);
+      opacity: 0;
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      will-change: transform, opacity, filter;
+    }
+    .product-scroll--poster {
+      height: auto !important;
+      min-height: 100vh;
+    }
+    .product-scroll--poster .product-stage {
+      position: relative;
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+      background: #f4f4f0;
+    }
+    .product-scroll--poster .product-stage::before { display: none; }
+    .product-motion--poster {
+      position: relative;
+      inset: auto;
+      display: block;
+      width: 100%;
+      perspective: none;
+      pointer-events: auto;
+    }
+    .product-motion--poster .product-poster-image {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: min(100vw, 1366px);
+      height: auto;
+      max-height: none;
+      margin: 0 auto;
+      object-fit: contain;
+      opacity: 1;
+      filter: none;
+      transform: none;
+      will-change: auto;
+    }
+    .product-page--poster .product-nav {
+      opacity: 0;
+      pointer-events: auto;
+    }
+    .product-page--poster .product-cover-title,
+    .product-page--poster .product-cover-copy,
+    .product-page--poster .product-rail,
+    .product-page--poster .product-slide-index,
+    .product-page--poster .product-annotation,
+    .product-page--poster .product-scroll-progress,
+    .product-page--poster .product-next-project {
+      display: none;
+    }
+    .product-rail {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #202020;
+      font-size: clamp(8px, .62vw, 11px);
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+    .product-rail--left { left: 19px; transform: translateY(-50%) rotate(180deg); }
+    .product-rail--right { right: 19px; transform: translateY(-50%); }
+    .product-rail__rule { width: 1px; height: 56px; background: currentColor; opacity: .28; }
+    .product-annotation {
+      position: absolute;
+      right: max(48px, 5vw);
+      bottom: 58px;
+      z-index: 5;
+      width: min(230px, 22vw);
+      padding-top: 8px;
+      border-top: 1px solid #222;
+      font-size: 8px;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+    .product-annotation strong { display: block; margin-bottom: 3px; font-size: 10px; }
+    .product-slide-index {
+      position: absolute;
+      left: max(48px, 5vw);
+      bottom: 58px;
+      z-index: 5;
+      font-size: 8px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .product-cover-title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 1;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      color: #111;
+      font-size: clamp(75px, 14vw, 225px);
+      font-weight: 400;
+      line-height: .75;
+      letter-spacing: -.085em;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: opacity .12s linear;
+    }
+    .product-cover-copy {
+      position: absolute;
+      left: max(48px, 5vw);
+      bottom: 55px;
+      z-index: 6;
+      max-width: 45ch;
+      margin: 0;
+      font-size: 9px;
+      line-height: 1.45;
+    }
+    .kickstarter {
+      display: inline-block;
+      margin-top: 8px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid currentColor;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: none;
+    }
+    .product-scroll-progress {
+      position: absolute;
+      left: 50%;
+      bottom: 21px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transform: translateX(-50%);
+      font-size: 9px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .product-progress-line { position: relative; width: 88px; height: 1px; overflow: hidden; background: rgba(0,0,0,.18); }
+    .product-progress-line i { position: absolute; inset: 0; background: #111; transform: scaleX(0); transform-origin: left; }
+    .product-scroll-hint { color: #777; }
+    .product-next-project {
+      position: absolute;
+      right: max(48px, 5vw);
+      bottom: 56px;
+      z-index: 8;
+      padding-bottom: 3px;
+      border-bottom: 1px solid currentColor;
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+
+    /* Información */
+    .info-layout {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 25px;
+      min-height: calc(100vh - 100px);
+      padding: 60px 0 0;
+    }
+    .info-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .info-main h1 {
+      max-width: 14ch;
+      margin: 0;
+      font-size: clamp(34px, 6vw, 90px);
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: -.065em;
+    }
+    .info-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 50px 0 20px;
+      border-top: 1px solid #aaa;
+    }
+    .info-bottom p { max-width: 38ch; margin: 0; font-size: 11px; line-height: 1.45; }
+    .contacts { display: flex; flex-direction: column; align-items: flex-start; }
+    .contacts a { font-size: clamp(17px, 2vw, 27px); letter-spacing: -.04em; }
+    .contacts a:hover { opacity: .5; }
+
+    @media (max-width: 820px) {
+      .orbit-item { width: 19px; }
+      .center-nav { max-width: 86vw; font-size: 12px; gap: 9px; }
+      .page-intro { grid-template-columns: 1fr 2fr; }
+      .page-intro h1, .page-intro p { grid-column: 2; }
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .info-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .home { min-height: 480px; }
+      .center-nav { max-width: 92vw; gap: 7px; font-size: 10px; }
+      .project-name { max-width: 22vw; }
+      .brand-related, .home-note { display: none; }
+      .mobile-studio-link { display: inline; }
+      .page { padding-right: 16px; padding-left: 16px; }
+      .page-nav { font-size: 11px; }
+      .page-brand img { width: 29px; height: 21px; }
+      .page-intro { display: block; padding: 30px 0 55px; }
+      .page-intro h1 { margin: 24px 0; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 45px 10px; padding-top: 45px; }
+      .card__back { gap: 8px; padding: 10px; }
+      .card__eyebrow, .card__cta { font-size: 7px; }
+      .card__back strong { font-size: 20px; }
+      .card__back p { font-size: 7px; -webkit-line-clamp: 5; }
+      .info-bottom { grid-template-columns: 1fr; }
+      .product-page { min-height: 100vh; }
+      .product-nav { max-width: 94vw; gap: 8px; font-size: 9px; white-space: nowrap; }
+      .product-nav .page-brand img { width: 24px; }
+      .product-scroll { height: 620vh; }
+      .product-stage { min-height: 520px; }
+      .product-stage::before { width: 73vw; height: 57vh; }
+      .product-motion img { width: 72vw; height: 57vh; }
+      .product-rail { font-size: 7px; }
+      .product-rail--left { left: 8px; }
+      .product-rail--right { right: 8px; }
+      .product-annotation { right: 30px; bottom: 63px; width: 38vw; font-size: 6px; }
+      .product-annotation strong { font-size: 8px; }
+      .product-slide-index { left: 30px; bottom: 63px; font-size: 6px; }
+      .product-cover-title { top: 47%; font-size: clamp(54px, 20vw, 88px); white-space: normal; }
+      .product-cover-copy { left: 30px; right: 30px; bottom: 68px; max-width: none; font-size: 7px; }
+      .product-scroll-progress { bottom: 20px; gap: 7px; font-size: 7px; }
+      .product-progress-line { width: 52px; }
+      .product-next-project { right: 30px; bottom: 66px; font-size: 7px; }
+      .studio { min-height: 560px; }
+      .studio-stage { inset: 8vh 0 23vh; }
+      .studio-carousel { width: 112vw; height: 460px; min-height: 0; }
+      .studio-card { width: clamp(72px, 23vw, 94px); }
+      .studio-nav { gap: 8px; font-size: 8px; }
+      .studio-brand img { width: 23px; height: 17px; }
+      .studio-index { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .intro { display: none; }
+      .card { opacity: 1; transform: none; }
+      .card__front img { animation: none; }
+    }
+  </style>
+</head>
+<body class="home-open">
+  <div class="intro" id="intro" aria-label="Introducción de GERMEN">
+    <img class="intro__logo" id="intro-logo" src="assets/logo-germen.png" alt="Logo de GERMEN">
+    <button class="intro__skip" id="intro-skip" type="button">Saltar intro</button>
+  </div>
+
+  <main>
+    <section class="view home is-active" id="vista-inicio" aria-label="Proyectos">
+      <div class="preview" id="preview">
+        <div class="preview__panel"><img id="preview-left" src="assets/portfolio/arc01-01.webp" alt=""></div>
+        <div class="preview__panel"><img id="preview-right" src="assets/portfolio/arc01-02.webp" alt=""></div>
+      </div>
+
+      <div class="orbit" id="orbit" aria-label="Selector circular de proyectos"></div>
+
+      <nav class="center-nav" aria-label="Navegación principal">
+        <div class="brand-menu">
+          <span class="brand-related brand-related--top"><a href="#studio">GERMEN.Studio™</a></span>
+          <a id="home-brand" href="#inicio">GERMEN™</a>
+          <span class="brand-related brand-related--bottom"><a href="#info">GERMEN.Photo™</a></span>
+        </div>
+        <button class="project-name" id="project-name" type="button"></button>
+        <a class="mobile-studio-link" href="#studio">Studio</a>
+        <a href="#archivo">Archivo</a>
+        <a href="#info">Información y contacto</a>
+      </nav>
+
+      <span class="home-note">Arrastra o gira la rueda</span>
+    </section>
+
+    <section class="view studio" id="vista-studio" aria-label="GERMEN Studio">
+      <div class="studio-stage">
+        <div class="studio-carousel" id="studio-carousel" aria-label="Selección de proyectos de GERMEN Studio"></div>
+      </div>
+      <nav class="studio-nav" aria-label="Navegación de GERMEN Studio">
+        <a class="studio-brand" href="#inicio"><img src="assets/logo-germen.png" alt=""><span>GERMEN.Studio™</span></a>
+        <a href="#archivo">Proyectos</a>
+        <a href="#archivo">Objetos</a>
+        <a href="#info">Sobre el estudio</a>
+        <a href="#info">Contacto</a>
+      </nav>
+      <p class="studio-caption" id="studio-caption">Diseño, objetos y experimentación</p>
+      <span class="studio-index">GERMEN Studio / Madrid / 2026</span>
+    </section>
+
+    <section class="view page" id="vista-archivo">
+      <nav class="page-nav" aria-label="Navegación del archivo">
+        <a class="page-brand" href="#inicio"><img src="assets/logo-germen.png" alt=""><span>GERMEN™</span></a>
+        <a href="#archivo">Archivo</a>
+        <a href="#info">Información y contacto</a>
+      </nav>
+      <header class="page-intro">
+        <span class="label">Archivo<br>2023-2026</span>
+        <h1>Objetos, imágenes y experimentos.</h1>
+        <p>Cinco proyectos de producto reunidos a través de treinta imágenes: mobiliario, iluminación, accesorios, juego y diseño náutico.</p>
+      </header>
+      <div class="grid" id="project-grid"></div>
+    </section>
+
+    <section class="view page" id="vista-info">
+      <nav class="page-nav" aria-label="Navegación de información">
+        <a class="page-brand" href="#inicio"><img src="assets/logo-germen.png" alt=""><span>GERMEN™</span></a>
+        <a href="#archivo">Archivo</a>
+        <a href="#info">Información y contacto</a>
+      </nav>
+      <div class="info-layout">
+        <span class="label">Información<br>y contacto</span>
+        <div class="info-main">
+          <h1>Diseño experimental y objetos en pequeñas series.</h1>
+          <div class="info-bottom">
+            <p>GERMEN trabaja entre el diseño de producto, la escultura y la investigación material. Disponible para colaboraciones, encargos y ediciones especiales.</p>
+            <div class="contacts">
+              <a href="mailto:jean.d.germain@outlook.es">jean.d.germain@outlook.es</a>
+              <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+              <a href="https://www.kickstarter.com/" target="_blank" rel="noopener noreferrer">Kickstarter ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view page product-page" id="vista-producto">
+      <nav class="page-nav product-nav" aria-label="Navegación del producto">
+        <a class="page-brand" href="#inicio"><img src="assets/logo-germen.png" alt=""><span>GERMEN™</span></a>
+        <a href="#archivo">Archivo</a>
+        <a href="#info">Información y contacto</a>
+      </nav>
+      <nav class="product-float-menu" aria-label="Menú flotante de producto">
+        <a class="product-float-logo" href="#inicio" aria-label="Volver a GERMEN">
+          <img src="assets/logo-germen.png" alt="">
+        </a>
+        <div class="product-float-panel">
+          <div class="product-menu-group">
+            <a class="product-menu-main" href="#inicio">GERMEN</a>
+            <div class="product-submenu">
+              <a href="#inicio"><span>Inicio</span><span>Portada</span></a>
+              <a href="#studio"><span>Studio</span><span>Objetos</span></a>
+              <a href="#info"><span>Photo</span><span>Contacto</span></a>
+            </div>
+          </div>
+          <div class="product-menu-group">
+            <a class="product-menu-main" href="#archivo">Archivo</a>
+            <div class="product-submenu" id="product-archive-submenu"></div>
+          </div>
+          <div class="product-menu-group">
+            <a class="product-menu-main" href="#info">Info</a>
+            <div class="product-submenu">
+              <a href="#info"><span>Información</span><span>Bio</span></a>
+              <a href="mailto:jean.d.germain@outlook.es"><span>Email</span><span>Contacto</span></a>
+              <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>↗</span></a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="product-scroll" id="product-scroll">
+        <div class="product-stage" id="product-stage">
+          <span class="product-rail product-rail--left" id="product-rail-left"></span>
+          <h1 class="product-cover-title" id="product-cover-title">ARC01</h1>
+          <div class="product-motion" id="product-motion"></div>
+          <p class="product-cover-copy" id="product-cover-copy"></p>
+          <span class="product-rail product-rail--right" id="product-rail-right"></span>
+          <span class="product-slide-index" id="product-slide-index"></span>
+          <div class="product-annotation" id="product-annotation"></div>
+          <div class="product-scroll-progress">
+            <span id="product-counter">01 / 06</span>
+            <span class="product-progress-line"><i id="product-progress-fill"></i></span>
+            <span class="product-scroll-hint">Scroll</span>
+          </div>
+          <a class="product-next-project" id="product-next-project" href="#producto-02">Siguiente proyecto</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function pad(number) { return String(number).padStart(2, '0'); }
+
+    const portfolioImages = (folder) => Array.from({ length: 6 }, (_, index) => `assets/portfolio/${folder}-${pad(index + 1)}.webp`);
+    const projects = [
+      {
+        slug: 'arc01',
+        title: 'ARC01',
+        type: 'Juguete evolutivo',
+        year: '2024–25',
+        material: 'Madera',
+        gallery: portfolioImages('arc01'),
+        poster: ['assets/product-posters/arc01.png'],
+        description: 'ARC01 reinterpreta el arco Montessori como una estructura modular de madera que evoluciona con el niño. Puede transformarse en cuna, balancín, corralito, mesa, silla o tobogán, manteniendo su utilidad más allá de los tres años.',
+        kickstarter: ''
+      },
+      {
+        slug: 'waterloo',
+        title: 'Waterloo',
+        type: 'Estantería modular',
+        year: '2025',
+        material: 'Madera, plástico y metacrilato',
+        gallery: portfolioImages('waterloo'),
+        poster: ['assets/product-posters/waterloo-01.png', 'assets/product-posters/waterloo-02.png'],
+        description: 'Waterloo es una estantería modular y bidireccional concebida para ocupar el centro del espacio. Sus taburetes se integran como estantes, asientos o pequeñas mesas, permitiendo que el usuario transforme la composición y el color del conjunto.',
+        kickstarter: ''
+      },
+      {
+        slug: 'marcel',
+        title: 'Marcel',
+        type: 'Gafas',
+        year: '2022',
+        material: 'Cristal y metal',
+        gallery: portfolioImages('marcel'),
+        poster: ['assets/marcel-poster.png'],
+        description: 'Marcel nace de la mirada de Marceline cuando se enfada. La geometría afilada del marco y la superposición de dos cristales crean un patrón central intenso, trasladando el carácter irónico y expresivo del personaje a un accesorio.',
+        kickstarter: ''
+      },
+      {
+        slug: 'lux-stelar',
+        title: 'Lux Stelar',
+        type: 'Luminaria de exterior',
+        year: '2025',
+        material: 'Aluminio reciclado',
+        gallery: portfolioImages('lux-stelar'),
+        poster: ['assets/product-posters/lux-stelar.png'],
+        description: 'Lux Stelar parte de un único panel de aluminio reciclado plegado y perforado. Una sola fuente produce luz funcional hacia el suelo y un brillo difuso que atraviesa distintos patrones de estrellas, formando una familia de luminarias para exterior.',
+        kickstarter: ''
+      },
+      {
+        slug: 'daysea',
+        title: 'Daysea',
+        type: 'Yate modular',
+        year: '2024–25',
+        material: 'Materiales del futuro',
+        gallery: portfolioImages('daysea'),
+        poster: ['assets/product-posters/daysea.png'],
+        description: 'Daysea es un yate conceptual capaz de navegar de forma independiente o conectarse con otras unidades alrededor de una plataforma común. Su malla coralina de patrón Voronoi funciona como piel visual, estructura simbólica y sistema de filtrado del agua.',
+        kickstarter: ''
+      }
+    ].map(project => ({ ...project, image: project.gallery[0] }));
+
+    const orbitSlotCount = Math.max(30, projects.length);
+    const visualItems = Array.from({ length: orbitSlotCount }, () => ({
+      isEmpty: true,
+      label: 'Hueco libre'
+    }));
+
+    projects.forEach((project, projectIndex) => {
+      const slotIndex = Math.round((projectIndex * orbitSlotCount) / projects.length) % orbitSlotCount;
+      visualItems[slotIndex] = {
+        isEmpty: false,
+        projectIndex,
+        image: project.image,
+        thumb: project.image.replace('.webp', '-thumb.webp'),
+        label: project.title
+      };
+    });
+
+    const activeVisualItems = visualItems.filter(visual => !visual.isEmpty);
+
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const views = {
+      inicio: document.querySelector('#vista-inicio'),
+      studio: document.querySelector('#vista-studio'),
+      archivo: document.querySelector('#vista-archivo'),
+      info: document.querySelector('#vista-info'),
+      producto: document.querySelector('#vista-producto')
+    };
+    const orbit = document.querySelector('#orbit');
+    const studioCarousel = document.querySelector('#studio-carousel');
+    const studioCaption = document.querySelector('#studio-caption');
+    const grid = document.querySelector('#project-grid');
+    const preview = document.querySelector('#preview');
+    const previewLeft = document.querySelector('#preview-left');
+    const previewRight = document.querySelector('#preview-right');
+    const projectName = document.querySelector('#project-name');
+    const homeBrand = document.querySelector('#home-brand');
+    const productScroll = document.querySelector('#product-scroll');
+    const productStage = document.querySelector('#product-stage');
+    const productMotion = document.querySelector('#product-motion');
+    const productCoverTitle = document.querySelector('#product-cover-title');
+    const productCoverCopy = document.querySelector('#product-cover-copy');
+    const productRailLeft = document.querySelector('#product-rail-left');
+    const productRailRight = document.querySelector('#product-rail-right');
+    const productSlideIndex = document.querySelector('#product-slide-index');
+    const productAnnotation = document.querySelector('#product-annotation');
+    const productCounter = document.querySelector('#product-counter');
+    const productProgressFill = document.querySelector('#product-progress-fill');
+    const productNextProject = document.querySelector('#product-next-project');
+    const productArchiveSubmenu = document.querySelector('#product-archive-submenu');
+    const orbitItems = [];
+    let selected = -1;
+    let locked = false;
+    let angle = 0;
+    let targetAngle = 0;
+    let dragging = false;
+    let previousX = 0;
+    let dragDistance = 0;
+    let wheelLocked = false;
+    let homeEntrancePlayed = false;
+    let currentProductIndex = 0;
+    let productProgress = 0;
+    let productFrameRequested = false;
+
+    visualItems.forEach((visual, index) => {
+      const button = document.createElement('button');
+      button.className = `orbit-item${visual.isEmpty ? ' is-empty' : ''}`;
+      button.style.setProperty('--item-delay', `${(index % 10) * 9}ms`);
+      const spin = (index % 2 ? 1 : -1) * (150 + (index % 7) * 24);
+      button.style.setProperty('--spin', `${spin}deg`);
+      button.style.setProperty('--spin-half', `${spin * .34}deg`);
+      button.style.setProperty('--recoil-rotate', `${spin * -.08}deg`);
+      button.style.setProperty('--soft-rotate', `${spin * .025}deg`);
+      button.type = 'button';
+      if (visual.isEmpty) {
+        button.tabIndex = -1;
+        button.setAttribute('aria-label', 'Proyecto futuro');
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          showFutureSlot(index);
+        });
+        orbit.append(button);
+        orbitItems.push(button);
+        return;
+      }
+      button.setAttribute('aria-label', `Ver ${visual.label}`);
+      button.innerHTML = `<img src="${visual.thumb}" alt="" loading="eager">`;
+      button.addEventListener('pointerenter', () => {
+        if (!locked) showProject(index, false);
+      });
+      button.addEventListener('focus', () => {
+        if (!locked) showProject(index, false);
+      });
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        location.hash = `producto-${pad(visual.projectIndex + 1)}`;
+      });
+      orbit.append(button);
+      orbitItems.push(button);
+    });
+
+    const studioVisuals = Array.from({ length: 13 }, (_, index) => activeVisualItems[index % activeVisualItems.length]);
+    const studioCards = studioVisuals.map((visual, index) => {
+      const project = projects[visual.projectIndex];
+      const button = document.createElement('button');
+      button.className = 'studio-card';
+      button.type = 'button';
+      button.style.setProperty('--studio-delay', `${index * 55}ms`);
+      button.style.zIndex = String(30 - Math.abs(index - (studioVisuals.length - 1) / 2));
+      button.setAttribute('aria-label', `Abrir ${project.title}`);
+      button.innerHTML = `<img src="${visual.image}" alt="" loading="eager">`;
+      button.addEventListener('pointerenter', () => {
+        studioCaption.textContent = `${project.title} / ${project.type} / ${project.year}`;
+      });
+      button.addEventListener('pointerleave', () => {
+        studioCaption.textContent = 'Diseño, objetos y experimentación';
+      });
+      button.addEventListener('focus', () => {
+        studioCaption.textContent = `${project.title} / ${project.type} / ${project.year}`;
+      });
+      button.addEventListener('click', () => {
+        location.hash = `producto-${pad(visual.projectIndex + 1)}`;
+      });
+      studioCarousel.append(button);
+      return button;
+    });
+
+    projects.forEach((project, index) => {
+      const article = document.createElement('article');
+      article.className = 'card';
+      article.id = `proyecto-${pad(index + 1)}`;
+      const entryRotate = (index % 2 ? 1 : -1) * (5 + index * .7);
+      article.style.setProperty('--card-delay', `${index * 85}ms`);
+      article.style.setProperty('--card-entry-rotate', `${entryRotate}deg`);
+      article.style.setProperty('--card-recoil-rotate', `${entryRotate * -.16}deg`);
+      article.innerHTML = `<a class="card__link" href="#producto-${pad(index + 1)}">
+        <div class="card__image">
+          <div class="card__face card__front"><img src="${project.image}" alt="${project.title}" loading="lazy"></div>
+          <div class="card__face card__back">
+            <span class="card__eyebrow">GERMEN / ${pad(index + 1)} / ${project.year}</span>
+            <strong>${project.title}</strong>
+            <p>${project.description}</p>
+            <span class="card__cta"><span>Ver ficha</span><span>→</span></span>
+          </div>
+        </div>
+        <span class="card__number">${pad(index + 1)}</span>
+        <h2>${project.title}</h2>
+        <p>${project.type} / ${project.year} / ${project.material}</p>
+      </a>`;
+      grid.append(article);
+    });
+
+    grid.addEventListener('pointermove', event => {
+      if (reduceMotion) return;
+      const link = event.target.closest('.card__link');
+      if (!link || !grid.contains(link)) return;
+      const rect = link.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      link.style.setProperty('--tilt-y', `${x * 10}deg`);
+      link.style.setProperty('--tilt-x', `${y * -8}deg`);
+      link.style.setProperty('--lift', '-10px');
+      link.style.setProperty('--shine-x', `${(x + .5) * 100}%`);
+      link.style.setProperty('--shine-y', `${(y + .5) * 100}%`);
+    });
+
+    grid.addEventListener('pointerleave', () => {
+      grid.querySelectorAll('.card__link').forEach(link => {
+        link.style.setProperty('--tilt-x', '0deg');
+        link.style.setProperty('--tilt-y', '0deg');
+        link.style.setProperty('--lift', '0px');
+        link.style.setProperty('--shine-x', '50%');
+        link.style.setProperty('--shine-y', '28%');
+      });
+    });
+
+    grid.addEventListener('pointerout', event => {
+      const link = event.target.closest('.card__link');
+      if (!link || link.contains(event.relatedTarget)) return;
+      link.style.setProperty('--tilt-x', '0deg');
+      link.style.setProperty('--tilt-y', '0deg');
+      link.style.setProperty('--lift', '0px');
+      link.style.setProperty('--shine-x', '50%');
+      link.style.setProperty('--shine-y', '28%');
+    });
+
+    productArchiveSubmenu.innerHTML = projects.map((project, index) => `
+      <a href="#producto-${pad(index + 1)}"><span>${project.title}</span><span>${pad(index + 1)}</span></a>
+    `).join('');
+
+    function placeOrbit() {
+      const mobile = innerWidth < 600;
+      const radius = Math.min(
+        innerHeight * (mobile ? .38 : .405),
+        innerWidth * (mobile ? .43 : .205),
+        390
+      );
+      const radiusX = mobile ? radius * .9 : radius;
+      const radiusY = mobile ? radius * 1.12 : radius;
+      const step = 360 / visualItems.length;
+      orbitItems.forEach((item, index) => {
+        const radians = (angle + index * step - 90) * Math.PI / 180;
+        const x = Math.cos(radians) * radiusX;
+        const y = Math.sin(radians) * radiusY;
+        const blastAngle = radians + Math.sin(index * 9.73) * .09;
+        const blastScale = 1.34 + (index % 5) * .045;
+        item.style.setProperty('--x', `${x}px`);
+        item.style.setProperty('--y', `${y}px`);
+        item.style.setProperty('--ignition-x', `${Math.cos(radians) * 30}px`);
+        item.style.setProperty('--ignition-y', `${Math.sin(radians) * 30}px`);
+        item.style.setProperty('--blast-x', `${Math.cos(blastAngle) * radiusX * blastScale}px`);
+        item.style.setProperty('--blast-y', `${Math.sin(blastAngle) * radiusY * blastScale}px`);
+        item.style.setProperty('--recoil-x', `${x * .82}px`);
+        item.style.setProperty('--recoil-y', `${y * .82}px`);
+        item.style.setProperty('--soft-x', `${x * 1.045}px`);
+        item.style.setProperty('--soft-y', `${y * 1.045}px`);
+      });
+    }
+
+    function animateOrbit() {
+      angle += (targetAngle - angle) * .08;
+      placeOrbit();
+      requestAnimationFrame(animateOrbit);
+    }
+
+    function playHomeEntrance(force = false) {
+      if (reduceMotion || (homeEntrancePlayed && !force)) return;
+      homeEntrancePlayed = true;
+      angle = 0;
+      targetAngle = 0;
+      orbit.classList.remove('is-entering');
+      void orbit.offsetWidth;
+      orbit.classList.add('is-entering');
+      setTimeout(() => orbit.classList.remove('is-entering'), 1750);
+    }
+
+    function placeStudioCards() {
+      const mobile = innerWidth < 560;
+      const spread = Math.min(innerWidth * (mobile ? .48 : .39), 555);
+      studioCards.forEach((card, index) => {
+        const progress = index / (studioCards.length - 1);
+        const normalized = progress * 2 - 1;
+        const x = normalized * spread;
+        const y = normalized * normalized * (mobile ? 95 : 145) - (mobile ? 70 : 135);
+        const rotation = normalized * (mobile ? 12 : 8);
+        card.style.setProperty('--studio-x', `${x}px`);
+        card.style.setProperty('--studio-y', `${y}px`);
+        card.style.setProperty('--studio-rotate', `${rotation}deg`);
+      });
+    }
+
+    function playStudioEntrance() {
+      if (reduceMotion) return;
+      studioCarousel.classList.remove('is-entering');
+      void studioCarousel.offsetWidth;
+      studioCarousel.classList.add('is-entering');
+      setTimeout(() => studioCarousel.classList.remove('is-entering'), 2100);
+    }
+
+    function showProject(index, shouldLock) {
+      const activeIndex = findActiveIndex(index, 1);
+      if (activeIndex < 0) return;
+      selected = activeIndex;
+      locked = shouldLock || locked;
+      const visual = visualItems[selected];
+      const project = projects[visual.projectIndex];
+      previewLeft.src = visual.image;
+      previewRight.removeAttribute('src');
+      preview.classList.add('is-visible');
+      projectName.textContent = project.title;
+      projectName.classList.remove('is-future');
+      projectName.classList.add('is-visible');
+      orbitItems.forEach((item, itemIndex) => item.classList.toggle('is-selected', itemIndex === selected));
+    }
+
+    function showFutureSlot(index) {
+      selected = ((index % visualItems.length) + visualItems.length) % visualItems.length;
+      locked = false;
+      preview.classList.remove('is-visible');
+      previewRight.removeAttribute('src');
+      projectName.textContent = 'Estará en el futuro';
+      projectName.classList.add('is-visible', 'is-future');
+      orbitItems.forEach((item, itemIndex) => item.classList.toggle('is-selected', itemIndex === selected));
+    }
+
+    function clearProject(force = false) {
+      if (locked && !force) return;
+      locked = false;
+      selected = -1;
+      preview.classList.remove('is-visible');
+      projectName.classList.remove('is-visible', 'is-future');
+      orbitItems.forEach(item => item.classList.remove('is-selected'));
+    }
+
+    function findActiveIndex(startIndex, direction) {
+      if (!activeVisualItems.length) return -1;
+      const normalizedDirection = direction < 0 ? -1 : 1;
+      let index = ((startIndex % visualItems.length) + visualItems.length) % visualItems.length;
+      for (let offset = 0; offset < visualItems.length; offset += 1) {
+        if (!visualItems[index].isEmpty) return index;
+        index = (index + normalizedDirection + visualItems.length) % visualItems.length;
+      }
+      return -1;
+    }
+
+    function moveSelection(direction) {
+      const start = selected < 0 ? (direction > 0 ? 0 : visualItems.length - 1) : selected + direction;
+      const next = findActiveIndex(start, direction);
+      if (next < 0) return;
+      const stepDelta = selected < 0
+        ? 1
+        : direction > 0
+          ? (next - selected + visualItems.length) % visualItems.length
+          : -((selected - next + visualItems.length) % visualItems.length);
+      targetAngle -= stepDelta * (360 / visualItems.length);
+      showProject(next, true);
+    }
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, element]) => element.classList.toggle('is-active', key === name));
+      document.body.classList.toggle('home-open', name === 'inicio');
+      document.body.classList.toggle('product-open', name === 'producto');
+      const currentHref = name === 'producto' ? '#archivo' : `#${name}`;
+      document.querySelectorAll('nav a, nav button').forEach(control => {
+        control.classList.toggle('is-current', control.getAttribute('href') === currentHref);
+      });
+      if (name !== 'inicio') scrollTo({ top: 0, behavior: 'auto' });
+      if (name === 'studio' && introClosed) requestAnimationFrame(playStudioEntrance);
+      if (name === 'inicio' && introClosed) requestAnimationFrame(() => playHomeEntrance(true));
+      if (name === 'producto') requestAnimationFrame(updateProductScroll);
+    }
+
+    const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+    function updateProductScroll() {
+      productFrameRequested = false;
+      if (!views.producto.classList.contains('is-active')) return;
+      if (productScroll.classList.contains('product-scroll--poster')) return;
+      const project = projects[currentProductIndex];
+      const images = [...productMotion.querySelectorAll('img')];
+      const maxScroll = Math.max(1, productScroll.offsetHeight - innerHeight);
+      const progress = clamp(-productScroll.getBoundingClientRect().top / maxScroll);
+
+      const sequence = Math.min(progress * project.gallery.length, project.gallery.length - .0001);
+      const activeIndex = Math.min(project.gallery.length - 1, Math.floor(sequence));
+      const localProgress = sequence - activeIndex;
+      productProgress = progress;
+      productProgressFill.style.transform = `scaleX(${progress})`;
+
+      images.forEach((image, index) => {
+        if (index !== activeIndex) {
+          image.style.opacity = 0;
+          image.style.transform = 'translate(-50%, -50%) scale(.82)';
+          return;
+        }
+
+        const turn = localProgress * 360;
+        const tilt = Math.sin(localProgress * Math.PI * 2) * 7;
+        const lean = Math.sin(localProgress * Math.PI) * 2.2;
+        const scale = .86 + Math.sin(localProgress * Math.PI) * .11;
+        const edgeFade = .58 + Math.abs(Math.cos(localProgress * Math.PI * 2)) * .42;
+        const shadow = 18 + Math.abs(Math.sin(localProgress * Math.PI * 2)) * 28;
+        image.style.opacity = edgeFade;
+        image.style.filter = `saturate(.94) contrast(1.03) drop-shadow(${Math.sin(localProgress * Math.PI * 2) * 18}px ${shadow * .45}px ${shadow}px rgba(0,0,0,.2))`;
+        image.style.transform = `translate(-50%, -50%) rotateY(${turn}deg) rotateX(${tilt}deg) rotateZ(${lean}deg) scale(${scale})`;
+      });
+
+      const coverOpacity = activeIndex === 0 ? .18 + (1 - localProgress) * .34 : .12;
+      productCoverTitle.style.opacity = coverOpacity;
+      productCoverCopy.style.opacity = coverOpacity;
+      productCounter.textContent = `${pad(activeIndex + 1)} / ${pad(project.gallery.length)}`;
+      productSlideIndex.textContent = `GERMEN / ${pad(currentProductIndex + 1)} / ${pad(activeIndex + 1)}`;
+      productAnnotation.innerHTML = `<strong>${project.title} #${pad(activeIndex + 1)}</strong>${project.material}<br>${project.type}<br>Edición ${project.year}`;
+      productSlideIndex.style.opacity = 1;
+      productAnnotation.style.opacity = 1;
+      productNextProject.style.opacity = clamp((progress - .9) / .08);
+    }
+
+    function requestProductScrollUpdate() {
+      if (productFrameRequested) return;
+      productFrameRequested = true;
+      requestAnimationFrame(updateProductScroll);
+    }
+
+    function renderProduct(index) {
+      const safeIndex = ((index % projects.length) + projects.length) % projects.length;
+      const project = projects[safeIndex];
+      const nextIndex = (safeIndex + 1) % projects.length;
+      const next = projects[nextIndex];
+      currentProductIndex = safeIndex;
+      const isPoster = Array.isArray(project.poster) && project.poster.length > 0;
+      views.producto.classList.toggle('product-page--poster', isPoster);
+      productScroll.classList.toggle('product-scroll--poster', isPoster);
+      productMotion.classList.toggle('product-motion--poster', isPoster);
+      if (isPoster) {
+        productScroll.style.height = 'auto';
+        productMotion.innerHTML = project.poster.map((src, posterIndex) => `<img class="product-poster-image" src="${src}" alt="Lamina ${project.title}${project.poster.length > 1 ? ` ${posterIndex + 1}` : ''}" loading="${posterIndex === 0 ? 'eager' : 'lazy'}">`).join('');
+      } else {
+        productScroll.style.height = `${(project.gallery.length + 1) * 100}vh`;
+        productMotion.innerHTML = project.gallery.map((src, imageIndex) => `<img src="${src}" alt="${project.title}, imagen ${imageIndex + 1}" loading="${imageIndex < 3 ? 'eager' : 'lazy'}">`).join('');
+      }
+      productCoverTitle.textContent = project.title;
+      productCoverCopy.innerHTML = `${project.description}${project.kickstarter ? `<a class="kickstarter" href="${project.kickstarter}" target="_blank" rel="noopener noreferrer">Ver en Kickstarter ↗</a>` : ''}`;
+      productRailLeft.innerHTML = `<span>${project.type}</span><i class="product-rail__rule"></i><span>GERMEN / ${pad(safeIndex + 1)}</span>`;
+      productRailRight.innerHTML = `<span>${project.year}</span><i class="product-rail__rule"></i><span>${project.material}</span>`;
+      productNextProject.href = `#producto-${pad(nextIndex + 1)}`;
+      productNextProject.textContent = `${next.title} →`;
+      productProgress = 0;
+      requestAnimationFrame(updateProductScroll);
+      document.title = `${project.title} - GERMEN`;
+    }
+
+    function route() {
+      const hash = location.hash.slice(1);
+      if (hash.startsWith('producto-') || hash.startsWith('proyecto-')) {
+        const number = Number(hash.split('-')[1]);
+        renderProduct(Number.isFinite(number) && number > 0 ? number - 1 : 0);
+        showView('producto');
+      } else if (hash === 'studio') {
+        document.title = 'GERMEN Studio';
+        showView('studio');
+      } else if (hash === 'archivo') showView('archivo');
+      else if (hash === 'info') showView('info');
+      else {
+        document.title = 'GERMEN';
+        showView('inicio');
+      }
+    }
+
+    orbit.addEventListener('pointerleave', () => clearProject());
+    homeBrand.addEventListener('click', () => clearProject(true));
+    projectName.addEventListener('click', () => {
+      if (selected >= 0 && !visualItems[selected].isEmpty) location.hash = `producto-${pad(visualItems[selected].projectIndex + 1)}`;
+    });
+
+    addEventListener('wheel', event => {
+      if (!views.inicio.classList.contains('is-active') || wheelLocked || Math.abs(event.deltaY) < 8) return;
+      moveSelection(event.deltaY > 0 ? 1 : -1);
+      wheelLocked = true;
+      setTimeout(() => wheelLocked = false, 220);
+    }, { passive: true });
+
+    addEventListener('scroll', requestProductScrollUpdate, { passive: true });
+
+    function dragStart(x) {
+      if (!views.inicio.classList.contains('is-active')) return;
+      dragging = true;
+      previousX = x;
+      dragDistance = 0;
+    }
+    function dragMove(x) {
+      if (!dragging) return;
+      dragDistance += x - previousX;
+      previousX = x;
+      if (Math.abs(dragDistance) > 42) {
+        moveSelection(dragDistance < 0 ? 1 : -1);
+        dragDistance = 0;
+      }
+    }
+    function dragEnd() { dragging = false; }
+
+    views.inicio.addEventListener('pointerdown', event => dragStart(event.clientX));
+    addEventListener('pointermove', event => dragMove(event.clientX));
+    addEventListener('pointerup', dragEnd);
+    addEventListener('pointercancel', dragEnd);
+    addEventListener('resize', () => {
+      placeOrbit();
+      placeStudioCards();
+      requestProductScrollUpdate();
+    });
+    addEventListener('hashchange', route);
+    document.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      const control = event.target.closest('a, button');
+      if (!control) return;
+      control.classList.add('is-clicked');
+      setTimeout(() => control.classList.remove('is-clicked'), 520);
+    });
+    addEventListener('keydown', event => {
+      if (views.producto.classList.contains('is-active')) {
+        if (event.key === 'Escape') location.hash = 'archivo';
+        return;
+      }
+      if (!views.inicio.classList.contains('is-active')) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') moveSelection(1);
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') moveSelection(-1);
+      if (event.key === 'Escape') clearProject(true);
+      if (event.key === 'Enter' && selected >= 0 && !visualItems[selected].isEmpty) location.hash = `producto-${pad(visualItems[selected].projectIndex + 1)}`;
+    });
+
+    const intro = document.querySelector('#intro');
+    const introLogo = document.querySelector('#intro-logo');
+    let introClosed = false;
+    const closeIntro = () => {
+      if (introClosed) return;
+      introClosed = true;
+      intro.classList.add('is-done');
+      if (views.inicio.classList.contains('is-active')) playHomeEntrance();
+      if (views.studio.classList.contains('is-active')) playStudioEntrance();
+      setTimeout(() => intro.remove(), 500);
+    };
+    document.querySelector('#intro-skip').addEventListener('click', closeIntro);
+    intro.addEventListener('click', closeIntro);
+    introLogo.addEventListener('animationend', closeIntro);
+    setTimeout(closeIntro, 3400);
+    if (new URLSearchParams(location.search).has('sinIntro')) closeIntro();
+
+    placeOrbit();
+    placeStudioCards();
+    animateOrbit();
+    route();
+    const requestedProductProgress = Number(new URLSearchParams(location.search).get('progress'));
+    if (Number.isFinite(requestedProductProgress) && location.hash.startsWith('#producto-')) {
+      const forcedProgress = clamp(requestedProductProgress);
+      const project = projects[currentProductIndex];
+      if (project && Array.isArray(project.poster) && project.poster.length > 0) {
+        // Las laminas estaticas no fuerzan ningun frame.
+      } else {
+        setTimeout(() => {
+          const productTop = productScroll.getBoundingClientRect().top + scrollY;
+          scrollTo({ top: productTop + (productScroll.offsetHeight - innerHeight) * forcedProgress, behavior: 'auto' });
+          requestAnimationFrame(updateProductScroll);
+        }, 120);
+      }
+    }
+  </script>
+</body>
+</html>

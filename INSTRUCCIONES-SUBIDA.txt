@@ -1,0 +1,27 @@
+REPARAR LA WEB EN GITHUB PAGES
+
+IMPORTANTE: no arrastres archivos directamente desde dentro del ZIP.
+
+1. Extrae el ZIP en una carpeta normal de Windows.
+2. En el repositorio STUDIO-Germen, elimina los archivos actuales de la raiz.
+3. Sube desde la carpeta extraida estos elementos completos:
+   - index.html
+   - assets (carpeta completa)
+   - .nojekyll
+   - README.md (opcional)
+4. Confirma los cambios con Commit changes.
+5. Espera uno o dos minutos y recarga la web con Ctrl + F5.
+
+La estructura correcta debe verse asi:
+
+STUDIO-Germen/
+  index.html
+  .nojekyll
+  assets/
+    logo-germen.png
+    portfolio/
+      arc01-01.webp
+      ...
+
+No renombres una imagen como index.html. El index correcto empieza por
+<!doctype html> y pesa aproximadamente 43 KB.
